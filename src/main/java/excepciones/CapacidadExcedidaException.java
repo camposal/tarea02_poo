@@ -1,7 +1,7 @@
 package excepciones;
 
 public class CapacidadExcedidaException extends ExcepcionCorreos {
-// Error de negocio cuando se supera la capacidad máxima de carga permitida
+    // Error de negocio cuando se supera la capacidad de carga permitida
 
     public CapacidadExcedidaException(String mensaje) {
         super(mensaje);

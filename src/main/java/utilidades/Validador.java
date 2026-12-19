@@ -83,4 +83,26 @@ public final class Validador {
         return correo.toLowerCase();
     }
 
+    public static String validarTextoNoVacio(String texto, String campo) {
+        if (texto == null || texto.strip().isEmpty()) {
+            throw new IllegalArgumentException("El campo " + campo + " no puede estar vacio.");
+        }
+        return texto.strip();
+    }
+
+    public static double validarDoublePositivo(double valor, String campo) {
+        if (Double.isNaN(valor) || Double.isInfinite(valor) || valor <= 0) {
+            throw new IllegalArgumentException("El valor de " + campo + " debe ser numerico y mayor que cero.");
+        }
+        return valor;
+    }
+
+    public static double validarRango(double valor, double min, double max, String campo) {
+        if (Double.isNaN(valor) || Double.isInfinite(valor) || valor < min || valor > max) {
+            throw new IllegalArgumentException(
+                    "El valor de " + campo + " debe estar entre " + min + " y " + max + ".");
+        }
+        return valor;
+    }
+
 }
