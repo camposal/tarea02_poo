@@ -20,7 +20,7 @@ public abstract class Cliente {
         boolean esEmpresa = (tipoCliente == TipoCliente.EMPRESA);
         this.tipoCliente = tipoCliente;
         this.nif = Validador.validarNif(nif, esEmpresa);
-        this.nombre = Validador.validarString(nombre, esEmpresa);
+        this.nombre = Validador.validarString(nombre, !esEmpresa);
         this.correo = Validador.validarCorreo(correo);
         this.facturacion = esEmpresa ? Facturacion.MENSUAL : Facturacion.CONTADO;
         this.id = "CN" + (contadorId++);
