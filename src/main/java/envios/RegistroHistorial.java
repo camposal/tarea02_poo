@@ -5,6 +5,7 @@ import java.time.format.DateTimeFormatter;
 import utilidades.Validador;
 
 public final class RegistroHistorial {
+    // Clase inmutable que registra estado y detalle de un envio
 
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 

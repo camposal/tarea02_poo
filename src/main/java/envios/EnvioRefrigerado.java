@@ -7,11 +7,11 @@ public class EnvioRefrigerado extends Envio implements Refrigerable, Asegurable 
 
     private static final double PESO_MAXIMO_KG = 25.0;
     private static final int PLAZO_BASE_DIAS = 1;
-    private static final double TEMP_MIN_C = -25.0;
-    private static final double TEMP_MAX_C = 8.0;
+    private static final double TEMP_MIN_C = -20.0;
+    private static final double TEMP_MAX_C = 7.0;
     private static final double SUPLEMENTO_REFRIGERADO = 10.00;
     private static final double SUPLEMENTO_CONGELADO = 16.00;
-    private static final double PORCENTAJE_SEGURO = 0.025;
+    private static final double PORCENTAJE_SEGURO = 0.04;
     private static final double PRIMA_MINIMA = 3.50;
 
     private final double temperaturaObjetivo;

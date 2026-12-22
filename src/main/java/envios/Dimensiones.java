@@ -4,8 +4,13 @@ import java.util.Locale;
 import utilidades.Validador;
 
 public final class Dimensiones {
+    // Esta clase final no permite herencia 'extends'
+    // Modela y gestiona las medidas físicas de un envío
+    // Realiza cálculos logísticos: volumen, peso volumétrico y clasificación
+    // Una vez creado un objeto, sus Dimensiones no pueden modificarse
 
-    private static final double DIVISOR_PESO_VOLUMETRICO = 5000.0;
+    // Se definen límites que clasifican un envío
+    private static final double DIVISOR_PESO_VOLUMETRICO = 5000.0; // Estándar habitual en paquetería
     private static final double ALTO_MAX_SOBRE_CM = 3.0;
     private static final double VOLUMEN_MAX_SOBRE_CM3 = 2000.0;
     private static final double VOLUMEN_VOLUMINOSO_CM3 = 100_000.0;
@@ -38,6 +43,7 @@ public final class Dimensiones {
     }
 
     public double calcularPesoVolumetricoKg() {
+        // Se calcula para cobrar por el espacio que ocupa un paquete ligero pero grande
         return calcularVolumenCm3() / DIVISOR_PESO_VOLUMETRICO;
     }
 
@@ -54,6 +60,7 @@ public final class Dimensiones {
 
     @Override
     public String toString() {
+        // Formatea las medidas con un decimal y punto como separador decimal
         return String.format(Locale.US, "%.1f x %.1f x %.1f cm", largoCm, anchoCm, altoCm);
     }
 }

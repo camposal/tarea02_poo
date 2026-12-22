@@ -13,29 +13,35 @@ import utilidades.Tarifas;
 import utilidades.Validador;
 
 public abstract class Envio {
+    // Clase abstracta que define atributos y métodos comunes a todos los envíos
+    // (subclases)
+    // No se puede instanciar directamente (new)
+    // Centraliza lógica de negocio, tarifas y estados
 
     private static int contadorId = 1;
 
     private static final int MAX_INTENTOS_ENTREGA = 2;
-    private static final double PESO_MAX_SOBRE_KG = 0.5;
-    private static final double RECARGO_VOLUMINOSO = 12.0;
+    private static final double PESO_MAX_SOBRE_KG = 0.5; // Max 500 grs un envio tipo sobre
+    private static final double RECARGO_VOLUMINOSO = 12.0; // Tarifa fija por paquete voluminoso
 
     private final String id;
-    private final String tipoServicio;
+    private final String tipoServicio; // Indicado al constructor desde subclases
     private final Cliente cliente;
     private final double pesoKg;
     private final Dimensiones dimensiones;
     private final String origen;
-    private String destino;
-    private EstadoEnvio estado;
     private final LocalDateTime fechaCreacion;
-    private int intentosFallidos;
-    private int diasRetraso;
-    private boolean pendienteCorregirDireccion;
     private final List<RegistroHistorial> historial;
     private final List<Incidencia> incidencias;
 
+    private String destino;
+    private EstadoEnvio estado; // Empieza en REGISTRADO
+    private int intentosFallidos;
+    private int diasRetraso;
+    private boolean pendienteCorregirDireccion;
+
     protected Envio(
+            // Protected: solo pueden llamarlo subclases con super()
             Cliente cliente,
             double pesoKg,
             Dimensiones dimensiones,
@@ -77,6 +83,7 @@ public abstract class Envio {
         this.historial = new ArrayList<>();
         this.incidencias = new ArrayList<>();
 
+        // Registro inicial en el historial con estado de envio y detalle del servicio
         registrarEvento("Envio registrado en el sistema (" + this.tipoServicio + ").");
     }
 
@@ -84,9 +91,9 @@ public abstract class Envio {
         return tipoServicio;
     }
 
-    public abstract int getPlazoBaseDias();
+    public abstract int getPlazoBaseDias(); // Plazo base de entrega para cada tipo de envio
 
-    protected abstract double calcularCosteEspecifico();
+    protected abstract double calcularCosteEspecifico(); // Costo adicional por tipo de envio
 
     protected static double redondear(double valor) {
         return Math.round(valor * 100.0) / 100.0;
@@ -137,6 +144,7 @@ public abstract class Envio {
     }
 
     public int getPlazoEstimadoDias() {
+        // Actualiza plazo si hay retrasos
         return getPlazoBaseDias() + diasRetraso;
     }
 
@@ -155,32 +163,39 @@ public abstract class Envio {
     }
 
     public List<RegistroHistorial> getHistorial() {
+        // Solo lectura
         return Collections.unmodifiableList(historial);
     }
 
     public List<Incidencia> getIncidencias() {
+        // Solo lectura
         return Collections.unmodifiableList(incidencias);
     }
 
     public double calcularPesoFacturableKg() {
+        // Peso físico o volumétrico, el mayor
         return Math.max(pesoKg, dimensiones.calcularPesoVolumetricoKg());
     }
 
     public double calcularCosteBase() {
+        // Multiplica el peso facturable por la tarifa base por kg
         return redondear(calcularPesoFacturableKg() * Tarifas.getTarifaBasePorKg());
     }
 
     public double calcularRecargoVolumen() {
+        // Suma el recargo si es voluminoso, si no suma 0
         return dimensiones.esVoluminoso() ? RECARGO_VOLUMINOSO : 0.0;
     }
 
     public double calcularSubtotalSinDescuento() {
+        // Suma el recargo por servicio y el recargo por combustible
         double importeServicio = calcularCosteBase() + calcularRecargoVolumen() + calcularCosteEspecifico();
         double recargoCombustible = importeServicio * Tarifas.getRecargoCombustible();
         return redondear(importeServicio + recargoCombustible);
     }
 
     public double calcularDescuentoCliente() {
+        // Sólo si el cliente es empresa, se aplica descuento por volumen
         if (cliente instanceof ClienteEmpresa empresa) {
             return redondear(calcularSubtotalSinDescuento() * (empresa.getDescuentoVolumen() / 100.0));
         }
@@ -188,6 +203,7 @@ public abstract class Envio {
     }
 
     public double calcularBaseImponible() {
+        // Para calcular iva
         return redondear(calcularSubtotalSinDescuento() - calcularDescuentoCliente());
     }
 
@@ -200,13 +216,12 @@ public abstract class Envio {
     }
 
     public String generarPresupuesto() {
+        // Construye un presupuesto detallado en texto con StringBuilder
         StringBuilder sb = new StringBuilder();
-        sb.append("=== PRESUPUESTO DE ENVIO ").append(id).append(" ===\n");
-        sb.append("Servicio: ").append(getTipoServicio())
-                .append(" (").append(getCategoriaBulto()).append(")\n");
-        sb.append("Cliente: ").append(cliente.getNombre())
-                .append(" [").append(cliente.getTipoCliente())
-                .append(" - ").append(cliente.getFacturacion()).append("]\n");
+        sb.append("___ PRESUPUESTO DE ENVIO ").append(id).append(" ___\n");
+        sb.append("Servicio: ").append(getTipoServicio()).append(" (").append(getCategoriaBulto()).append(")\n");
+        sb.append("Cliente: ").append(cliente.getNombre()).append(" [").append(cliente.getTipoCliente()).append(" - ")
+                .append(cliente.getFacturacion()).append("]\n");
         sb.append("Trayecto: ").append(origen).append(" -> ").append(destino).append("\n");
         sb.append(String.format(
                 Locale.US,
@@ -231,7 +246,9 @@ public abstract class Envio {
     }
 
     public void marcarEnReparto() {
+        // Falla si ya está entregado/devuelto,
         verificarEstadoNoTerminal("poner en reparto");
+        // en reparto, o con incidencia por dirección
         if (estado == EstadoEnvio.EN_REPARTO) {
             throw new EstadoEnvioInvalidoException("El envio " + id + " ya se encuentra EN_REPARTO.");
         }
@@ -245,7 +262,9 @@ public abstract class Envio {
     }
 
     public void marcarEntregado() {
+        // Falla si ya está entregado/devuelto,
         verificarEstadoNoTerminal("entregar");
+        // o en un estado que no sea EN_REPARTO
         if (estado != EstadoEnvio.EN_REPARTO) {
             throw new EstadoEnvioInvalidoException(
                     "Solo se puede entregar un envio que este EN_REPARTO (estado actual: " + estado + ").");
@@ -255,7 +274,9 @@ public abstract class Envio {
     }
 
     public void corregirDestino(String nuevoDestino) {
+        // Falla si ya está entregado/devuelto
         verificarEstadoNoTerminal("modificar el destino de");
+        // Sólo permite modificar en estados indicados en la excepción
         if (estado != EstadoEnvio.REGISTRADO
                 && !(estado == EstadoEnvio.INCIDENCIA && pendienteCorregirDireccion)) {
             throw new EstadoEnvioInvalidoException(
@@ -267,15 +288,18 @@ public abstract class Envio {
     }
 
     public void cancelar(String motivo) {
+        // Falla si ya está entregado/devuelto
         verificarEstadoNoTerminal("cancelar");
         String motivoValidado = Validador.validarTextoNoVacio(motivo, "motivo de cancelacion");
         this.estado = EstadoEnvio.DEVUELTO;
         this.pendienteCorregirDireccion = false;
-        registrarEvento("Envio cancelado/devuelto al remitente: " + motivoValidado);
+        registrarEvento("Envio cancelado y devuelto al remitente: " + motivoValidado);
     }
 
     public Incidencia registrarIncidencia(TipoIncidencia tipo, String descripcion) {
+        // Falla si ya está entregado/devuelto,
         verificarEstadoNoTerminal("registrar una incidencia en");
+        // o no en reparto
         if (tipo == null) {
             throw new IllegalArgumentException("El tipo de incidencia no puede ser nulo.");
         }
@@ -332,22 +356,25 @@ public abstract class Envio {
     }
 
     private void verificarEstadoNoTerminal(String accion) {
+        // Falla si está entregado o devuelto
         if (estado == EstadoEnvio.ENTREGADO) {
             throw new EstadoEnvioInvalidoException(
-                    "No se puede " + accion + " un envio ya ENTREGADO (" + id + ").");
+                    "No se puede " + accion + " un envio ENTREGADO (" + id + ").");
         }
         if (estado == EstadoEnvio.DEVUELTO) {
             throw new EstadoEnvioInvalidoException(
-                    "No se puede " + accion + " un envio ya DEVUELTO (" + id + ").");
+                    "No se puede " + accion + " un envio DEVUELTO (" + id + ").");
         }
     }
 
-    private void registrarEvento(String detalle) {
-        this.historial.add(new RegistroHistorial(this.estado, detalle));
+    private void registrarEvento(String detalleIncidencia) {
+        // Añade un nuevo registro al historial
+        this.historial.add(new RegistroHistorial(this.estado, detalleIncidencia));
     }
 
     @Override
     public String toString() {
+        // Devuelve información básica del envio
         return String.format(
                 Locale.US,
                 "%s | %s | %s -> %s | %.2f kg | %s | %.2f EUR",
