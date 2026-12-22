@@ -26,15 +26,15 @@ public final class Tarifas {
         return iva;
     }
 
-    public static void setTarifaBasePorKg(String nuevaTarifa) {
+    public static void setTarifaBasePorKg(double nuevaTarifa) {
         tarifaBasePorKg = Validador.validarDouble(nuevaTarifa, "tarifa base por kg");
     }
 
-    public static void setRecargoCombustible(String nuevoRecargo) {
+    public static void setRecargoCombustible(double nuevoRecargo) {
         recargoCombustible = Validador.validarDouble(nuevoRecargo, "recargo de combustible");
     }
 
-    public static void setIva(String nuevoIva) {
+    public static void setIva(double nuevoIva) {
         iva = Validador.validarDouble(nuevoIva, "IVA");
     }
 

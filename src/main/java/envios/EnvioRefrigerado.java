@@ -28,7 +28,7 @@ public class EnvioRefrigerado extends Envio implements Refrigerable, Asegurable 
         super(cliente, pesoKg, dimensiones, origen, destino, PESO_MAXIMO_KG, "REFRIGERADO");
         this.temperaturaObjetivo = Validador.validarRango(
                 temperaturaObjetivo, TEMP_MIN_C, TEMP_MAX_C, "temperatura objetivo (C)");
-        this.valorDeclarado = Validador.validarDoublePositivo(valorDeclarado, "valor declarado");
+        this.valorDeclarado = Validador.validarDouble(valorDeclarado, "valor declarado");
     }
 
     @Override

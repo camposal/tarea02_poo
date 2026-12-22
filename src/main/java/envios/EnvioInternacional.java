@@ -29,7 +29,7 @@ public class EnvioInternacional extends Envio implements Asegurable {
                     "Un envio internacional debe tener un pais de destino distinto de Espana.");
         }
         this.paisDestino = paisValidado;
-        this.valorDeclarado = Validador.validarDoublePositivo(valorDeclarado, "valor declarado");
+        this.valorDeclarado = Validador.validarDouble(valorDeclarado, "valor declarado");
     }
 
     public String getPaisDestino() {

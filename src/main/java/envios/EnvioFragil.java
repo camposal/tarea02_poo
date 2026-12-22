@@ -24,7 +24,7 @@ public class EnvioFragil extends Envio implements Asegurable {
             double valorDeclarado,
             boolean embalajeReforzado) {
         super(cliente, pesoKg, dimensiones, origen, destino, PESO_MAXIMO_KG, "FRAGIL");
-        this.valorDeclarado = Validador.validarDoublePositivo(valorDeclarado, "valor declarado");
+        this.valorDeclarado = Validador.validarDouble(valorDeclarado, "valor declarado");
         this.embalajeReforzado = embalajeReforzado;
     }
 

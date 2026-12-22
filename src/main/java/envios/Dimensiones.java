@@ -21,9 +21,9 @@ public final class Dimensiones {
     private final double altoCm;
 
     public Dimensiones(double largoCm, double anchoCm, double altoCm) {
-        this.largoCm = Validador.validarDoublePositivo(largoCm, "largo (cm)");
-        this.anchoCm = Validador.validarDoublePositivo(anchoCm, "ancho (cm)");
-        this.altoCm = Validador.validarDoublePositivo(altoCm, "alto (cm)");
+        this.largoCm = Validador.validarDouble(largoCm, "largo (cm)");
+        this.anchoCm = Validador.validarDouble(anchoCm, "ancho (cm)");
+        this.altoCm = Validador.validarDouble(altoCm, "alto (cm)");
     }
 
     public double getLargoCm() {

@@ -56,8 +56,8 @@ public abstract class Envio {
             throw new IllegalArgumentException("Las dimensiones no pueden ser nulas.");
         }
         String servicioValidado = Validador.validarTextoNoVacio(tipoServicio, "tipo de servicio");
-        double pesoValidado = Validador.validarDoublePositivo(pesoKg, "peso (kg)");
-        double limiteValidado = Validador.validarDoublePositivo(pesoMaximoKg, "peso maximo (kg)");
+        double pesoValidado = Validador.validarDouble(pesoKg, "peso (kg)");
+        double limiteValidado = Validador.validarDouble(pesoMaximoKg, "peso maximo (kg)");
         if (pesoValidado > limiteValidado) {
             throw new CapacidadExcedidaException(
                     String.format(
@@ -196,8 +196,8 @@ public abstract class Envio {
 
     public double calcularDescuentoCliente() {
         // Sólo si el cliente es empresa, se aplica descuento por volumen
-        if (cliente instanceof ClienteEmpresa empresa) {
-            return redondear(calcularSubtotalSinDescuento() * (empresa.getDescuentoVolumen() / 100.0));
+        if (cliente instanceof ClienteEmpresa) {
+            return redondear(calcularSubtotalSinDescuento() * (ClienteEmpresa.getDescuentoVolumen() / 100.0));
         }
         return 0.0;
     }

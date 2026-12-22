@@ -10,26 +10,6 @@ public final class Validador {
         throw new UnsupportedOperationException("Clase no destinada a instanciarse.");
     }
 
-    public static double validarDouble(String cifra, String variableError) {
-        // Acepta +enteros y +decimales .2f
-        String mensajeError = "La cifra de " + variableError + " debe ser numerica y mayor que cero.";
-
-        if (cifra == null || cifra.strip().isEmpty()) {
-            throw new IllegalArgumentException(mensajeError);
-        }
-
-        cifra = cifra.strip().replace(",", ".");
-        if (!cifra.matches("\\d+(\\.\\d{1,2})?")) {
-            throw new IllegalArgumentException(mensajeError);
-        }
-
-        double cifraValidada = Double.parseDouble(cifra);
-        if (cifraValidada <= 0) {
-            throw new IllegalArgumentException(mensajeError);
-        }
-        return cifraValidada;
-    }
-
     public static String validarNif(String nif, boolean esEmpresa) {
         if (nif == null || nif.strip().isEmpty()) {
             throw new IllegalArgumentException("La identificacion no puede estar vacia.");
@@ -91,7 +71,7 @@ public final class Validador {
         return texto.strip();
     }
 
-    public static double validarDoublePositivo(double valor, String campo) {
+    public static double validarDouble(double valor, String campo) {
         if (Double.isNaN(valor) || Double.isInfinite(valor) || valor <= 0) {
             throw new IllegalArgumentException("El valor de " + campo + " debe ser numerico y mayor que cero.");
         }

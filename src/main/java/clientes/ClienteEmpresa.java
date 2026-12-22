@@ -10,11 +10,11 @@ public class ClienteEmpresa extends Cliente {
         super(TipoCliente.EMPRESA, nif, nombre, correo);
     }
 
-    public double getDescuentoVolumen() {
+    public static double getDescuentoVolumen() {
         return descuentoVolumen;
     }
 
-    public void setDescuentoVolumen(String descuento) {
+    public static void setDescuentoVolumen(double descuento) {
         double nuevoDescuentoVolumen = Validador.validarDouble(descuento, "descuento por volumen");
         if (nuevoDescuentoVolumen >= 100) {
             throw new IllegalArgumentException("El descuento por volumen no puede ser 100% o mayor.");
