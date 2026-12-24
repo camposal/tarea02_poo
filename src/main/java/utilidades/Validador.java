@@ -88,4 +88,19 @@ public final class Validador {
         return valor;
     }
 
+    public static String validarMatricula(String matricula) {
+        if (matricula == null || matricula.strip().isEmpty()) {
+            throw new IllegalArgumentException("La matricula no puede estar vacia.");
+        }
+
+        // Normaliza espacios o guiones antes de comprobar el formato español (4 digitos
+        // + 3 consonantes)
+        String normalizada = matricula.strip().replaceAll("[\\s-]+", "").toUpperCase();
+        if (!normalizada.matches("\\d{4}[BCDFGHJKLMNPRSTVWXYZ]{3}")) {
+            throw new IllegalArgumentException(
+                    "Matricula invalida. Formato esperado: 4 digitos y 3 consonantes (ej. 1234BCD).");
+        }
+        return normalizada;
+    }
+
 }
