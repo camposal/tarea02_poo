@@ -71,10 +71,19 @@ public final class Validador {
         return texto.strip();
     }
 
-    public static double validarDouble(double valor, String campo) {
+    public static void validarPositivo(double valor, String campo) {
         if (Double.isNaN(valor) || Double.isInfinite(valor) || valor <= 0) {
             throw new IllegalArgumentException("El valor de " + campo + " debe ser numerico y mayor que cero.");
         }
+    }
+
+    public static double validarDouble(double valor, String campo) {
+        validarPositivo(valor, campo);
+        return valor;
+    }
+
+    public static int validarEntero(int valor, String campo) {
+        validarPositivo(valor, campo);
         return valor;
     }
 
